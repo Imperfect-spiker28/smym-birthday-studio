@@ -9,7 +9,7 @@ export type ShareOutcome =
 
 export function buildBirthdayCaption(memberName: string): string {
   const cleaned = sanitizeMemberName(memberName) || 'Friend';
-  return `Happy Birthday, ${cleaned}! 🎂\n\nWith love,\nSMYM | Syro Malabar Youth Movement`;
+  return `Happy Birthday ${cleaned}\nSMYM CHEMMALAMATTOM`;
 }
 
 export function buildWhatsAppTextUrl(caption: string): string {
