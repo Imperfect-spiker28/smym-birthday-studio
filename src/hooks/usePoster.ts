@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  hasExistingTransparency,
   removePhotoBackground,
   warmupBackgroundRemoval,
 } from '../features/poster/backgroundRemover';
@@ -101,12 +100,6 @@ export function usePoster(): UsePosterState {
 
   const runBackgroundRemoval = useCallback(
     async (img: HTMLImageElement, uploadReqId: number) => {
-      if (hasExistingTransparency(img)) {
-        setCutoutPhotoElement(img);
-        setIsRemovingBg(false);
-        return;
-      }
-
       setIsRemovingBg(true);
       setBgRemovalNotice(null);
       try {

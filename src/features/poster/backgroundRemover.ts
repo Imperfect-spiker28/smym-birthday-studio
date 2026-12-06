@@ -88,19 +88,31 @@ export async function removePhotoBackground(
   const targetW = Math.max(1, Math.round(w * scale));
   const targetH = Math.max(1, Math.round(h * scale));
 
-  const canvas = document.createElement('canvas');
-  canvas.width = targetW;
-  canvas.height = targetH;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
+  const origCanvas = document.createElement('canvas');
+  origCanvas.width = targetW;
+  origCanvas.height = targetH;
+  const origCtx = origCanvas.getContext('2d');
+  if (!origCtx) {
     throw new Error('Could not initialize canvas for background removal.');
   }
+  origCtx.imageSmoothingEnabled = true;
+  origCtx.imageSmoothingQuality = 'high';
+  origCtx.drawImage(imgElement, 0, 0, targetW, targetH);
 
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(imgElement, 0, 0, targetW, targetH);
+  // Composite onto a light neutral backdrop for segmentation so transparent
+  // corners (e.g. circular avatar PNGs) don't appear as black artifacts to the model
+  const segCanvas = document.createElement('canvas');
+  segCanvas.width = targetW;
+  segCanvas.height = targetH;
+  const segCtx = segCanvas.getContext('2d');
+  if (!segCtx) {
+    throw new Error('Could not initialize segmentation canvas.');
+  }
+  segCtx.fillStyle = '#F8FAFC';
+  segCtx.fillRect(0, 0, targetW, targetH);
+  segCtx.drawImage(origCanvas, 0, 0);
 
-  const result = segmenter.segment(canvas);
+  const result = segmenter.segment(segCanvas);
   try {
     const mask = result.confidenceMasks?.[0];
     if (!mask) {
@@ -111,7 +123,7 @@ export async function removePhotoBackground(
     const maskW = mask.width;
     const maskH = mask.height;
 
-    const imageData = ctx.getImageData(0, 0, targetW, targetH);
+    const imageData = origCtx.getImageData(0, 0, targetW, targetH);
     const pixels = imageData.data;
 
     // Apply bilinearly interpolated foreground alpha mask for smooth, accurate edges
@@ -140,13 +152,13 @@ export async function removePhotoBackground(
       }
     }
 
-    ctx.putImageData(imageData, 0, 0);
+    origCtx.putImageData(imageData, 0, 0);
   } finally {
     result.close();
   }
 
   const cutoutBlob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
+    origCanvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
         else reject(new Error('Failed to export cutout PNG.'));
