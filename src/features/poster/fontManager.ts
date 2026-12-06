@@ -14,8 +14,10 @@ export async function ensureFontsReady(timeoutMs = 1800): Promise<void> {
   }
 
   const preload = Promise.allSettled([
+    document.fonts.load('400 240px "Six Caps"'),
     document.fonts.load('400 200px "Bebas Neue"'),
-    document.fonts.load('400 84px "Great Vibes"'),
+    document.fonts.load('400 84px "Alex Brush"'),
+    document.fonts.load('400 84px "Sacramento"'),
     document.fonts.load('700 24px "Plus Jakarta Sans"'),
     document.fonts.ready,
   ]);

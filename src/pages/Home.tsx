@@ -14,12 +14,16 @@ export function Home() {
     photoPreviewUrl,
     uploadError,
     framing,
+    removeBgEnabled,
+    isRemovingBg,
+    bgRemovalNotice,
     logoMissing,
     posterResult,
     isRendering,
     renderError,
     setMemberName,
     setFraming,
+    setRemoveBgEnabled,
     handleFileSelect,
     removePhoto,
     generatePoster,
@@ -62,11 +66,15 @@ export function Home() {
               photoFile={photoFile}
               uploadError={uploadError}
               framing={framing}
+              removeBgEnabled={removeBgEnabled}
+              isRemovingBg={isRemovingBg}
+              bgRemovalNotice={bgRemovalNotice}
               isRendering={isRendering}
               onNameChange={setMemberName}
               onFileSelect={handleFileSelect}
               onRemovePhoto={removePhoto}
               onFramingChange={setFraming}
+              onRemoveBgChange={setRemoveBgEnabled}
               onGenerate={generatePoster}
             />
           </div>
@@ -75,6 +83,7 @@ export function Home() {
             <PosterPreview
               posterResult={posterResult}
               isRendering={isRendering}
+              isRemovingBg={isRemovingBg}
               renderError={renderError}
               memberName={memberName}
             />

@@ -80,19 +80,39 @@ function drawBackdropHappyBirthday(ctx: CanvasRenderingContext2D, template: Post
   textGrad.addColorStop(1, '#DFB38C');
   ctx.fillStyle = textGrad;
 
-  // Giant condensed "HAPPY"
-  ctx.font = '400 264px "Bebas Neue", "Plus Jakarta Sans", sans-serif';
+  // Giant ultra-condensed "HAPPY"
+  ctx.font = '400 340px "Six Caps", "Bebas Neue", sans-serif';
   if ('letterSpacing' in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '6px';
   }
-  ctx.fillText('HAPPY', centerX, 488, 760);
+  ctx.fillText('HAPPY', centerX, 496, 740);
 
-  // Giant condensed "BIRTHDAY" (maxWidth keeps B and Y inside safe margins)
-  ctx.font = '400 224px "Bebas Neue", "Plus Jakarta Sans", sans-serif';
+  // Giant ultra-condensed "BIRTHDAY"
+  ctx.font = '400 296px "Six Caps", "Bebas Neue", sans-serif';
   if ('letterSpacing' in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '4px';
   }
-  ctx.fillText('BIRTHDAY', centerX, 742, 880);
+  ctx.fillText('BIRTHDAY', centerX, 756, 860);
+  ctx.restore();
+}
+
+function drawForegroundCloudMist(ctx: CanvasRenderingContext2D, template: PosterTemplateConfig): void {
+  const { width, height } = template;
+  const mistPuffs: Array<[number, number, number, number]> = [
+    [320, 880, 300, 0.72],
+    [540, 915, 340, 0.85],
+    [760, 875, 290, 0.68],
+  ];
+
+  ctx.save();
+  for (const [cx, cy, r, alpha] of mistPuffs) {
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+    grad.addColorStop(0.6, `rgba(255, 255, 255, ${alpha * 0.45})`);
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 520, width, height - 520);
+  }
   ctx.restore();
 }
 
@@ -161,7 +181,7 @@ function drawMemberNameAndBranding(
   const hasNonLatin = /[^\u0000-\u024F\s]/.test(cleanedName);
   const nameFontFamily = hasNonLatin
     ? '"Noto Sans Malayalam", "Plus Jakarta Sans", sans-serif'
-    : '"Great Vibes", "Noto Sans Malayalam", cursive';
+    : '"Alex Brush", "Sacramento", "Noto Sans Malayalam", cursive';
 
   const nameLayout = fitTextToBox(ctx, cleanedName, {
     maxWidth: maxTextWidth,
@@ -262,6 +282,7 @@ export async function renderBirthdayPoster(input: PosterRenderInput): Promise<Po
   drawTopHashtags(ctx, template);
   drawBackdropHappyBirthday(ctx, template);
   drawFeatheredMemberPortrait(ctx, input.photoSource, input, template);
+  drawForegroundCloudMist(ctx, template);
   drawMemberNameAndBranding(ctx, input.memberName, input.logoSource, template);
 
   const blob = await new Promise<Blob>((resolve, reject) => {

@@ -10,11 +10,15 @@ interface MemberFormProps {
   photoFile: File | null;
   uploadError: string | null;
   framing: PhotoFraming;
+  removeBgEnabled: boolean;
+  isRemovingBg: boolean;
+  bgRemovalNotice: string | null;
   isRendering: boolean;
   onNameChange: (value: string) => void;
   onFileSelect: (file: File) => Promise<void>;
   onRemovePhoto: () => void;
   onFramingChange: (next: PhotoFraming) => void;
+  onRemoveBgChange: (enabled: boolean) => void;
   onGenerate: () => Promise<boolean>;
 }
 
@@ -25,11 +29,15 @@ export function MemberForm({
   photoFile,
   uploadError,
   framing,
+  removeBgEnabled,
+  isRemovingBg,
+  bgRemovalNotice,
   isRendering,
   onNameChange,
   onFileSelect,
   onRemovePhoto,
   onFramingChange,
+  onRemoveBgChange,
   onGenerate,
 }: MemberFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
@@ -91,9 +99,13 @@ export function MemberForm({
           photoFile={photoFile}
           uploadError={uploadError}
           framing={framing}
+          removeBgEnabled={removeBgEnabled}
+          isRemovingBg={isRemovingBg}
+          bgRemovalNotice={bgRemovalNotice}
           onFileSelect={onFileSelect}
           onRemovePhoto={onRemovePhoto}
           onFramingChange={onFramingChange}
+          onRemoveBgChange={onRemoveBgChange}
         />
 
         <button

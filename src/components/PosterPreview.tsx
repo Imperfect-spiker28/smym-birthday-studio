@@ -4,6 +4,7 @@ import type { PosterRenderResult } from '../types/poster';
 interface PosterPreviewProps {
   posterResult: PosterRenderResult | null;
   isRendering: boolean;
+  isRemovingBg: boolean;
   renderError: string | null;
   memberName: string;
 }
@@ -11,6 +12,7 @@ interface PosterPreviewProps {
 export function PosterPreview({
   posterResult,
   isRendering,
+  isRemovingBg,
   renderError,
   memberName,
 }: PosterPreviewProps) {
@@ -48,13 +50,15 @@ export function PosterPreview({
           </div>
         )}
 
-        {isRendering && (
+        {(isRendering || isRemovingBg) && (
           <div
             aria-live="polite"
             className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/35 backdrop-blur-[1px]"
           >
             <Loader2 className="h-7 w-7 animate-spin text-white" aria-hidden="true" />
-            <span className="mt-2 text-xs font-semibold text-white">Rendering 1080 × 1350 PNG...</span>
+            <span className="mt-2 text-xs font-semibold text-white">
+              {isRemovingBg ? 'Removing photo background...' : 'Rendering 1080 × 1350 PNG...'}
+            </span>
           </div>
         )}
       </div>

@@ -8,9 +8,13 @@ interface ImageUploaderProps {
   photoFile: File | null;
   uploadError: string | null;
   framing: PhotoFraming;
+  removeBgEnabled: boolean;
+  isRemovingBg: boolean;
+  bgRemovalNotice: string | null;
   onFileSelect: (file: File) => Promise<void>;
   onRemovePhoto: () => void;
   onFramingChange: (next: PhotoFraming) => void;
+  onRemoveBgChange: (enabled: boolean) => void;
 }
 
 export function ImageUploader({
@@ -18,9 +22,13 @@ export function ImageUploader({
   photoFile,
   uploadError,
   framing,
+  removeBgEnabled,
+  isRemovingBg,
+  bgRemovalNotice,
   onFileSelect,
   onRemovePhoto,
   onFramingChange,
+  onRemoveBgChange,
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -147,6 +155,23 @@ export function ImageUploader({
           </div>
 
           <div className="border-t border-slate-200/80 pt-3">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={removeBgEnabled}
+                  onChange={(e) => onRemoveBgChange(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0B1E36]"
+                />
+                Remove background automatically
+              </label>
+              {isRemovingBg && (
+                <span className="text-[11px] font-medium text-amber-700">
+                  Removing background...
+                </span>
+              )}
+            </div>
+
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700">Photo Framing</span>
               <button
@@ -203,6 +228,12 @@ export function ImageUploader({
             </div>
           </div>
         </div>
+      )}
+
+      {bgRemovalNotice && (
+        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+          {bgRemovalNotice}
+        </p>
       )}
 
       {uploadError && (
