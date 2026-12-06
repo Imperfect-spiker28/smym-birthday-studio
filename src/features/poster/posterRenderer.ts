@@ -185,7 +185,7 @@ function drawMemberNameAndBranding(
   logo: HTMLImageElement | null,
   template: PosterTemplateConfig
 ): void {
-  const { width, palette } = template;
+  const { width } = template;
   const centerX = width / 2;
   const maxTextWidth = width - template.safeMargin * 2 - 40;
 
@@ -217,12 +217,26 @@ function drawMemberNameAndBranding(
   });
   ctx.restore();
 
-  // 2. Official SMYM Chemmalamattom Circular Logo + Name + Subtitle
-  const logoDiameter = 76;
+  // 2. Official SMYM Chemmalamattom Circular Logo + Flanking Lines + Name + Subtitle
+  const logoDiameter = 74;
   const logoRadius = logoDiameter / 2;
-  const logoCy = 1126;
+  const logoCy = 1118;
 
   if (logo) {
+    // Horizontal flanking lines on left and right of the logo
+    const lineGap = 22;
+    const lineLength = 116;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(169, 116, 67, 0.6)';
+    ctx.lineWidth = 1.75;
+    ctx.beginPath();
+    ctx.moveTo(centerX - logoRadius - lineGap - lineLength, logoCy);
+    ctx.lineTo(centerX - logoRadius - lineGap, logoCy);
+    ctx.moveTo(centerX + logoRadius + lineGap, logoCy);
+    ctx.lineTo(centerX + logoRadius + lineGap + lineLength, logoCy);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.save();
     ctx.shadowColor = 'rgba(58, 50, 45, 0.14)';
     ctx.shadowBlur = 12;
@@ -246,31 +260,31 @@ function drawMemberNameAndBranding(
     ctx.save();
     ctx.beginPath();
     ctx.arc(centerX, logoCy, logoRadius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(197, 143, 94, 0.55)';
+    ctx.strokeStyle = 'rgba(169, 116, 67, 0.75)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
   }
 
   // SMYM CHEMMALAMATTOM
-  const orgShortY = logo ? 1196 : 1148;
+  const orgShortY = logo ? 1192 : 1148;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = palette.textPrimary;
-  ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#2C2623';
+  ctx.font = '700 25px "Plus Jakarta Sans", system-ui, sans-serif';
   if ('letterSpacing' in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '4px';
   }
   ctx.fillText(POSTER_COPY.organizationShort, centerX, orgShortY);
 
   // Syro Malabar Youth Movement
-  ctx.fillStyle = palette.textSecondary;
+  ctx.fillStyle = '#6F6862';
   ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
   if ('letterSpacing' in ctx) {
-    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '1.5px';
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '1.2px';
   }
-  ctx.fillText(POSTER_COPY.organizationFull, centerX, orgShortY + 32);
+  ctx.fillText(POSTER_COPY.organizationFull, centerX, orgShortY + 34);
   ctx.restore();
 }
 
