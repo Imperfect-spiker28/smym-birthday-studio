@@ -38,11 +38,6 @@ export function Header({ logoMissing, removeBgEnabled, onRemoveBgChange }: Heade
         </a>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <span className="neu-inset-sm hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#4E5066] sm:inline-flex">
-            <span className="h-2 w-2 rounded-full bg-[#4CAF91]" aria-hidden="true" />
-            Private Local Studio
-          </span>
-
           <button
             type="button"
             aria-label="Studio Settings"
