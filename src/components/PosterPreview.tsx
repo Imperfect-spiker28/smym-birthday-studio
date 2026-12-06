@@ -23,7 +23,7 @@ export function PosterPreview({
           <h2 className="text-base font-bold tracking-tight text-[#0B1E36]">Poster Preview</h2>
           <p className="text-xs text-slate-500">4:5 Portrait • 1080 × 1350 px PNG</p>
         </div>
-        {posterResult && (
+        {posterResult && !isRendering && !isRemovingBg && (
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
             Ready
           </span>

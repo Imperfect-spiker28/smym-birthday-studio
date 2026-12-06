@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { hasExistingTransparency, removePhotoBackground } from '../features/poster/backgroundRemover';
+import {
+  hasExistingTransparency,
+  removePhotoBackground,
+  warmupBackgroundRemoval,
+} from '../features/poster/backgroundRemover';
 import { DEFAULT_FRAMING, loadImageElement, loadImageFromFile } from '../features/poster/imageProcessor';
 import { POSTER_ASSETS } from '../features/poster/posterConfig';
 import { renderBirthdayPoster } from '../features/poster/posterRenderer';
@@ -59,9 +63,11 @@ export function usePoster(): UsePosterState {
   const activePhotoElement =
     removeBgEnabled && cutoutPhotoElement ? cutoutPhotoElement : rawPhotoElement;
 
-  // Load centralized official SMYM logo once on mount
+  // Load centralized official SMYM logo and warm up background removal model on mount
   useEffect(() => {
     let active = true;
+    warmupBackgroundRemoval();
+
     loadImageElement(POSTER_ASSETS.smymLogo)
       .then((img) => {
         if (active) {
@@ -93,52 +99,8 @@ export function usePoster(): UsePosterState {
     };
   }, []);
 
-  const setMemberName = useCallback((value: string) => {
-    setMemberNameState(value);
-    if (sanitizeMemberName(value)) {
-      setNameError(null);
-    }
-  }, []);
-
-  const setRemoveBgEnabled = useCallback((enabled: boolean) => {
-    setRemoveBgEnabledState(enabled);
-  }, []);
-
-  const handleFileSelect = useCallback(async (file: File) => {
-    const uploadReqId = ++uploadRequestIdRef.current;
-    setUploadError(null);
-    setBgRemovalNotice(null);
-
-    const validation = validateImageFile(file);
-    if (!validation.valid) {
-      setUploadError(validation.error ?? 'Invalid image file.');
-      return;
-    }
-
-    try {
-      const { img, objectUrl } = await loadImageFromFile(file);
-      if (uploadReqId !== uploadRequestIdRef.current) {
-        URL.revokeObjectURL(objectUrl);
-        return;
-      }
-
-      if (rawObjectUrlRef.current) {
-        URL.revokeObjectURL(rawObjectUrlRef.current);
-      }
-      if (cutoutObjectUrlRef.current) {
-        URL.revokeObjectURL(cutoutObjectUrlRef.current);
-        cutoutObjectUrlRef.current = null;
-      }
-
-      rawObjectUrlRef.current = objectUrl;
-      setPhotoFile(file);
-      setPhotoPreviewUrl(objectUrl);
-      setRawPhotoElement(img);
-      setCutoutPhotoElement(null);
-      setFraming(DEFAULT_FRAMING);
-      setRenderError(null);
-
-      // Skip background removal if uploaded PNG already has transparency
+  const runBackgroundRemoval = useCallback(
+    async (img: HTMLImageElement, uploadReqId: number) => {
       if (hasExistingTransparency(img)) {
         setCutoutPhotoElement(img);
         setIsRemovingBg(false);
@@ -146,11 +108,15 @@ export function usePoster(): UsePosterState {
       }
 
       setIsRemovingBg(true);
+      setBgRemovalNotice(null);
       try {
-        const cutout = await removePhotoBackground(file);
+        const cutout = await removePhotoBackground(img);
         if (uploadReqId !== uploadRequestIdRef.current) {
           URL.revokeObjectURL(cutout.objectUrl);
           return;
+        }
+        if (cutoutObjectUrlRef.current) {
+          URL.revokeObjectURL(cutoutObjectUrlRef.current);
         }
         cutoutObjectUrlRef.current = cutout.objectUrl;
         setCutoutPhotoElement(cutout.img);
@@ -165,10 +131,72 @@ export function usePoster(): UsePosterState {
           setIsRemovingBg(false);
         }
       }
-    } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Unable to load the selected image.');
+    },
+    []
+  );
+
+  const setMemberName = useCallback((value: string) => {
+    setMemberNameState(value);
+    if (sanitizeMemberName(value)) {
+      setNameError(null);
     }
   }, []);
+
+  const setRemoveBgEnabled = useCallback(
+    (enabled: boolean) => {
+      setRemoveBgEnabledState(enabled);
+      setBgRemovalNotice(null);
+      if (enabled && rawPhotoElement && !cutoutPhotoElement && !isRemovingBg) {
+        void runBackgroundRemoval(rawPhotoElement, uploadRequestIdRef.current);
+      }
+    },
+    [rawPhotoElement, cutoutPhotoElement, isRemovingBg, runBackgroundRemoval]
+  );
+
+  const handleFileSelect = useCallback(
+    async (file: File) => {
+      const uploadReqId = ++uploadRequestIdRef.current;
+      setUploadError(null);
+      setBgRemovalNotice(null);
+
+      const validation = validateImageFile(file);
+      if (!validation.valid) {
+        setUploadError(validation.error ?? 'Invalid image file.');
+        return;
+      }
+
+      try {
+        const { img, objectUrl } = await loadImageFromFile(file);
+        if (uploadReqId !== uploadRequestIdRef.current) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+
+        if (rawObjectUrlRef.current) {
+          URL.revokeObjectURL(rawObjectUrlRef.current);
+        }
+        if (cutoutObjectUrlRef.current) {
+          URL.revokeObjectURL(cutoutObjectUrlRef.current);
+          cutoutObjectUrlRef.current = null;
+        }
+
+        rawObjectUrlRef.current = objectUrl;
+        setPhotoFile(file);
+        setPhotoPreviewUrl(objectUrl);
+        setRawPhotoElement(img);
+        setCutoutPhotoElement(null);
+        setFraming(DEFAULT_FRAMING);
+        setRenderError(null);
+
+        if (removeBgEnabled) {
+          await runBackgroundRemoval(img, uploadReqId);
+        }
+      } catch (err) {
+        setUploadError(err instanceof Error ? err.message : 'Unable to load the selected image.');
+      }
+    },
+    [removeBgEnabled, runBackgroundRemoval]
+  );
 
   const removePhoto = useCallback(() => {
     uploadRequestIdRef.current++;
@@ -222,9 +250,10 @@ export function usePoster(): UsePosterState {
   );
 
   // Live preview update when name, active photo, logo, or framing changes
+  // Avoid flashing a premature "Ready" render of the raw photo while BG removal is in progress
   useEffect(() => {
     const nameCheck = validateMemberName(memberName);
-    if (!activePhotoElement || !nameCheck.valid) {
+    if (!activePhotoElement || !nameCheck.valid || (removeBgEnabled && isRemovingBg)) {
       if (!activePhotoElement) {
         setPosterResult(null);
       }
@@ -233,10 +262,10 @@ export function usePoster(): UsePosterState {
 
     const timer = window.setTimeout(() => {
       void runRender(memberName, activePhotoElement, framing);
-    }, 120);
+    }, 60);
 
     return () => window.clearTimeout(timer);
-  }, [memberName, activePhotoElement, framing, logoElement, runRender]);
+  }, [memberName, activePhotoElement, framing, logoElement, removeBgEnabled, isRemovingBg, runRender]);
 
   const generatePoster = useCallback(async (): Promise<boolean> => {
     const nameCheck = validateMemberName(memberName);

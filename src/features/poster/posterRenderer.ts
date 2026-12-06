@@ -46,22 +46,35 @@ function drawWarmCloudBackground(ctx: CanvasRenderingContext2D, template: Poster
   }
 }
 
-function drawTopHashtags(ctx: CanvasRenderingContext2D, template: PosterTemplateConfig): void {
+function buildNameHashtag(memberName: string): string {
+  const cleaned = sanitizeMemberName(memberName);
+  if (!cleaned) return '#BIRTHDAY';
+  const hasLatin = /[a-zA-Z]/.test(cleaned);
+  const tagBody = (hasLatin ? cleaned.toUpperCase() : cleaned).replace(/\s+/g, '_');
+  return `#${tagBody}`;
+}
+
+function drawTopHashtags(
+  ctx: CanvasRenderingContext2D,
+  memberName: string,
+  template: PosterTemplateConfig
+): void {
   const centerX = template.width / 2;
   const startY = 112;
   const lineGap = 26;
+  const tags = [buildNameHashtag(memberName), ...POSTER_COPY.hashtags];
 
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#8F8882';
-  ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '500 18px "Plus Jakarta Sans", "Noto Sans Malayalam", system-ui, sans-serif';
   if ('letterSpacing' in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '2.5px';
   }
 
-  POSTER_COPY.hashtags.forEach((tag, idx) => {
-    ctx.fillText(tag, centerX, startY + idx * lineGap);
+  tags.forEach((tag, idx) => {
+    ctx.fillText(tag, centerX, startY + idx * lineGap, template.width - template.safeMargin * 2);
   });
   ctx.restore();
 }
@@ -279,7 +292,7 @@ export async function renderBirthdayPoster(input: PosterRenderInput): Promise<Po
   }
 
   drawWarmCloudBackground(ctx, template);
-  drawTopHashtags(ctx, template);
+  drawTopHashtags(ctx, input.memberName, template);
   drawBackdropHappyBirthday(ctx, template);
   drawFeatheredMemberPortrait(ctx, input.photoSource, input, template);
   drawForegroundCloudMist(ctx, template);

@@ -20,7 +20,7 @@ export const POSTER_COPY = {
   heading: 'HAPPY BIRTHDAY',
   organizationShort: 'SMYM CHEMMALAMATTOM',
   organizationFull: 'Syro Malabar Youth Movement',
-  hashtags: ['#ANOTHERYEAR', '#BIRTHDAY', '#SMYM_CHEMMALAMATTOM'],
+  hashtags: ['#BIRTHDAY', '#SMYM_CHEMMALAMATTOM'],
 } as const;
 
 export const DEFAULT_TEMPLATE_ID: PosterTemplateId = 'classic-navy-gold';
