@@ -16,6 +16,8 @@ export interface UsePosterState {
   photoPreviewUrl: string | null;
   uploadError: string | null;
   framing: PhotoFraming;
+  autoFraming: PhotoFraming;
+  hasPhoto: boolean;
   removeBgEnabled: boolean;
   isRemovingBg: boolean;
   bgRemovalNotice: string | null;
@@ -42,6 +44,7 @@ export function usePoster(): UsePosterState {
   const [cutoutPhotoElement, setCutoutPhotoElement] = useState<HTMLImageElement | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [framing, setFraming] = useState<PhotoFraming>(DEFAULT_FRAMING);
+  const [autoFraming, setAutoFraming] = useState<PhotoFraming>(DEFAULT_FRAMING);
 
   const [removeBgEnabled, setRemoveBgEnabledState] = useState<boolean>(true);
   const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
@@ -113,6 +116,8 @@ export function usePoster(): UsePosterState {
         }
         cutoutObjectUrlRef.current = cutout.objectUrl;
         setCutoutPhotoElement(cutout.img);
+        setAutoFraming(cutout.autoFraming);
+        setFraming(cutout.autoFraming);
       } catch {
         if (uploadReqId === uploadRequestIdRef.current) {
           setBgRemovalNotice(
@@ -211,6 +216,7 @@ export function usePoster(): UsePosterState {
     setPosterResult(null);
     setRenderError(null);
     setFraming(DEFAULT_FRAMING);
+    setAutoFraming(DEFAULT_FRAMING);
   }, []);
 
   const runRender = useCallback(
@@ -285,6 +291,8 @@ export function usePoster(): UsePosterState {
     photoPreviewUrl,
     uploadError,
     framing,
+    autoFraming,
+    hasPhoto: Boolean(rawPhotoElement),
     removeBgEnabled,
     isRemovingBg,
     bgRemovalNotice,

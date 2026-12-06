@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, RefreshCw, Trash2, UploadCloud } from 'lucide-react';
 import type { PhotoFraming } from '../types/poster';
-import { DEFAULT_FRAMING } from '../features/poster/imageProcessor';
 
 interface ImageUploaderProps {
   photoPreviewUrl: string | null;
   photoFile: File | null;
   uploadError: string | null;
   framing: PhotoFraming;
+  autoFraming: PhotoFraming;
   removeBgEnabled: boolean;
   isRemovingBg: boolean;
   bgRemovalNotice: string | null;
@@ -22,6 +22,7 @@ export function ImageUploader({
   photoFile,
   uploadError,
   framing,
+  autoFraming,
   removeBgEnabled,
   isRemovingBg,
   bgRemovalNotice,
@@ -173,10 +174,15 @@ export function ImageUploader({
             </div>
 
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">Photo Framing</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-slate-700">Photo Framing</span>
+                <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                  Auto
+                </span>
+              </div>
               <button
                 type="button"
-                onClick={() => onFramingChange(DEFAULT_FRAMING)}
+                onClick={() => onFramingChange(autoFraming)}
                 className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-[#0B1E36] hover:underline"
               >
                 Reset

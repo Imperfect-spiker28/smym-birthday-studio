@@ -1,5 +1,6 @@
 import { FilesetResolver, ImageSegmenter } from '@mediapipe/tasks-vision';
-import { loadImageElement } from './imageProcessor';
+import type { PhotoFraming } from '../../types/poster';
+import { DEFAULT_FRAMING, loadImageElement } from './imageProcessor';
 
 const MAX_SEGMENTATION_DIM = 768;
 const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
@@ -74,13 +75,63 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+function snapStep(value: number, min: number, max: number): number {
+  const clamped = Math.max(min, Math.min(max, value));
+  return Math.round(clamped * 20) / 20;
+}
+
+function computeAutoFraming(
+  minX: number,
+  maxX: number,
+  minY: number,
+  maxY: number,
+  imgW: number,
+  imgH: number,
+  targetW = 500,
+  targetH = 650
+): PhotoFraming {
+  if (maxX <= minX || maxY <= minY) {
+    return DEFAULT_FRAMING;
+  }
+
+  const boxW = maxX - minX;
+  const boxH = maxY - minY;
+  const srcRatio = imgW / imgH;
+  const targetRatio = targetW / targetH;
+
+  const baseH = srcRatio > targetRatio ? imgH : imgW / targetRatio;
+  const baseW = srcRatio > targetRatio ? imgH * targetRatio : imgW;
+
+  // Zoom so the person fills ~82% of frame height without cropping shoulders
+  const desiredSh = boxH / 0.82;
+  const desiredSw = boxW / 0.88;
+  const rawZoom = Math.min(baseH / desiredSh, baseW / desiredSw);
+  const zoom = snapStep(rawZoom, 1, 1.85);
+
+  const sw = baseW / zoom;
+  const sh = baseH / zoom;
+
+  const personCenterX = (minX + maxX) / 2;
+  const desiredSx = personCenterX - sw / 2;
+  const desiredSy = minY - sh * 0.06; // 6% headroom above head
+
+  const maxOffsetX = (imgW - sw) / 2;
+  const maxOffsetY = (imgH - sh) / 2;
+
+  const offsetX = maxOffsetX > 1 ? snapStep((desiredSx - maxOffsetX) / maxOffsetX, -1, 1) : 0;
+  const offsetY = maxOffsetY > 1 ? snapStep((desiredSy - maxOffsetY) / maxOffsetY, -1, 1) : 0;
+
+  return { offsetX, offsetY, zoom };
+}
+
 /**
  * Removes the background of an uploaded member photograph locally in the browser
- * using MediaPipe SelfieSegmenter and returns a transparent PNG HTMLImageElement.
+ * using MediaPipe SelfieSegmenter and returns a transparent PNG HTMLImageElement
+ * along with automatically computed portrait framing.
  */
 export async function removePhotoBackground(
   imgElement: HTMLImageElement
-): Promise<{ img: HTMLImageElement; objectUrl: string }> {
+): Promise<{ img: HTMLImageElement; objectUrl: string; autoFraming: PhotoFraming }> {
   const segmenter = await getSegmenter();
 
   const { naturalWidth: w, naturalHeight: h } = imgElement;
@@ -112,6 +163,8 @@ export async function removePhotoBackground(
   segCtx.fillRect(0, 0, targetW, targetH);
   segCtx.drawImage(origCanvas, 0, 0);
 
+  let autoFraming: PhotoFraming = DEFAULT_FRAMING;
+
   const result = segmenter.segment(segCanvas);
   try {
     const mask = result.confidenceMasks?.[0];
@@ -126,7 +179,12 @@ export async function removePhotoBackground(
     const imageData = origCtx.getImageData(0, 0, targetW, targetH);
     const pixels = imageData.data;
 
-    // Apply bilinearly interpolated foreground alpha mask for smooth, accurate edges
+    let minX = targetW;
+    let maxX = 0;
+    let minY = targetH;
+    let maxY = 0;
+
+    // Apply bilinearly interpolated foreground alpha mask and track person bounds
     for (let y = 0; y < targetH; y++) {
       const fy = (y * (maskH - 1)) / Math.max(1, targetH - 1);
       const y0 = Math.floor(fy);
@@ -148,11 +206,20 @@ export async function removePhotoBackground(
 
         const alpha = Math.round(smoothstep(0.35, 0.68, confidence) * 255);
         const idx = (y * targetW + x) * 4;
-        pixels[idx + 3] = Math.min(pixels[idx + 3], alpha);
+        const finalAlpha = Math.min(pixels[idx + 3], alpha);
+        pixels[idx + 3] = finalAlpha;
+
+        if (finalAlpha > 140) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
       }
     }
 
     origCtx.putImageData(imageData, 0, 0);
+    autoFraming = computeAutoFraming(minX, maxX, minY, maxY, targetW, targetH);
   } finally {
     result.close();
   }
@@ -171,7 +238,7 @@ export async function removePhotoBackground(
   const objectUrl = URL.createObjectURL(cutoutBlob);
   try {
     const img = await loadImageElement(objectUrl);
-    return { img, objectUrl };
+    return { img, objectUrl, autoFraming };
   } catch (err) {
     URL.revokeObjectURL(objectUrl);
     throw err;

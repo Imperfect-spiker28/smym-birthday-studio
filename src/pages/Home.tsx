@@ -14,6 +14,8 @@ export function Home() {
     photoPreviewUrl,
     uploadError,
     framing,
+    autoFraming,
+    hasPhoto,
     removeBgEnabled,
     isRemovingBg,
     bgRemovalNotice,
@@ -30,7 +32,14 @@ export function Home() {
   } = usePoster();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div
+      className="flex min-h-screen flex-col text-slate-900"
+      style={{
+        backgroundColor: '#f5f7fa',
+        backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+        backgroundSize: '24px 24px',
+      }}
+    >
       <Header logoMissing={logoMissing} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
@@ -43,7 +52,7 @@ export function Home() {
             <div>
               <p className="font-semibold">Official SMYM logo not yet added</p>
               <p className="mt-0.5 text-amber-900/80">
-                Place the official transparent PNG logo at{' '}
+                Place the official logo at{' '}
                 <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">
                   public{POSTER_ASSETS.smymLogo}
                 </code>{' '}
@@ -66,6 +75,8 @@ export function Home() {
               photoFile={photoFile}
               uploadError={uploadError}
               framing={framing}
+              autoFraming={autoFraming}
+              hasPhoto={hasPhoto}
               removeBgEnabled={removeBgEnabled}
               isRemovingBg={isRemovingBg}
               bgRemovalNotice={bgRemovalNotice}
@@ -84,6 +95,8 @@ export function Home() {
               posterResult={posterResult}
               isRendering={isRendering}
               isRemovingBg={isRemovingBg}
+              hasPhoto={hasPhoto}
+              hasName={Boolean(memberName.trim())}
               renderError={renderError}
               memberName={memberName}
             />
@@ -94,20 +107,6 @@ export function Home() {
               onRegenerate={generatePoster}
             />
           </div>
-        </section>
-
-        <section
-          id="about"
-          aria-labelledby="about-heading"
-          className="mt-12 rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-xs sm:px-8 sm:py-7"
-        >
-          <h2 id="about-heading" className="text-base font-bold tracking-tight text-[#0B1E36]">
-            SMYM Birthday Studio
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            A simple birthday poster creation tool developed for the Syro-Malabar Youth Movement to
-            celebrate and share birthday wishes with its members.
-          </p>
         </section>
       </main>
     </div>

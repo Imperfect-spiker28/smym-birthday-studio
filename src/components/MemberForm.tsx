@@ -10,6 +10,8 @@ interface MemberFormProps {
   photoFile: File | null;
   uploadError: string | null;
   framing: PhotoFraming;
+  autoFraming: PhotoFraming;
+  hasPhoto: boolean;
   removeBgEnabled: boolean;
   isRemovingBg: boolean;
   bgRemovalNotice: string | null;
@@ -29,6 +31,8 @@ export function MemberForm({
   photoFile,
   uploadError,
   framing,
+  autoFraming,
+  hasPhoto,
   removeBgEnabled,
   isRemovingBg,
   bgRemovalNotice,
@@ -83,6 +87,14 @@ export function MemberForm({
             <span>Supports multi-word and Malayalam / Unicode names</span>
             <span>{memberName.trim().length}/{MAX_MEMBER_NAME_LENGTH}</span>
           </div>
+          {!nameError && hasPhoto && !memberName.trim() && (
+            <p
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"
+            >
+              Photograph uploaded — enter the member’s name above to render the poster.
+            </p>
+          )}
           {nameError && (
             <p
               id="member-name-error"
@@ -99,6 +111,7 @@ export function MemberForm({
           photoFile={photoFile}
           uploadError={uploadError}
           framing={framing}
+          autoFraming={autoFraming}
           removeBgEnabled={removeBgEnabled}
           isRemovingBg={isRemovingBg}
           bgRemovalNotice={bgRemovalNotice}
