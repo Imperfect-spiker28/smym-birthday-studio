@@ -18,8 +18,9 @@ export const POSTER_DIMENSIONS = {
 
 export const POSTER_COPY = {
   heading: 'HAPPY BIRTHDAY',
-  organizationShort: 'SMYM',
+  organizationShort: 'SMYM CHEMMALAMATTOM',
   organizationFull: 'Syro Malabar Youth Movement',
+  hashtags: ['#ANOTHERYEAR', '#BIRTHDAY', '#SMYM_CHEMMALAMATTOM'],
 } as const;
 
 export const DEFAULT_TEMPLATE_ID: PosterTemplateId = 'classic-navy-gold';
@@ -27,21 +28,21 @@ export const DEFAULT_TEMPLATE_ID: PosterTemplateId = 'classic-navy-gold';
 export const POSTER_TEMPLATES: Record<PosterTemplateId, PosterTemplateConfig> = {
   'classic-navy-gold': {
     id: 'classic-navy-gold',
-    name: 'Editorial Collage',
+    name: 'Warm Cloud Editorial',
     width: POSTER_DIMENSIONS.width,
     height: POSTER_DIMENSIONS.height,
-    safeMargin: 44,
+    safeMargin: 64,
     palette: {
-      canvasBgTop: '#FFFFFF',
-      canvasBgBottom: '#F8FAFC',
+      canvasBgTop: '#F7E5D4',
+      canvasBgBottom: '#F9ECE0',
       cardSurface: '#FFFFFF',
-      primaryNavy: '#111827',
-      accentGold: '#F59E0B',
-      accentGoldLight: '#F59E0B',
-      textPrimary: '#111827',
-      textSecondary: '#475569',
+      primaryNavy: '#3A322D',
+      accentGold: '#C58F5E',
+      accentGoldLight: '#DFB58E',
+      textPrimary: '#3A322D',
+      textSecondary: '#7D746D',
       textOnDark: '#FFFFFF',
-      frameBorder: '#1E293B',
+      frameBorder: '#D4A579',
     },
   },
 };

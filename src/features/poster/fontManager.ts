@@ -8,13 +8,20 @@ export interface FittedTextLayout {
  * Waits for document fonts to be ready, with a short timeout so offline
  * environments never block poster rendering.
  */
-export async function ensureFontsReady(timeoutMs = 1200): Promise<void> {
+export async function ensureFontsReady(timeoutMs = 1800): Promise<void> {
   if (typeof document === 'undefined' || !('fonts' in document)) {
     return;
   }
 
+  const preload = Promise.allSettled([
+    document.fonts.load('400 200px "Bebas Neue"'),
+    document.fonts.load('400 84px "Great Vibes"'),
+    document.fonts.load('700 24px "Plus Jakarta Sans"'),
+    document.fonts.ready,
+  ]);
+
   await Promise.race([
-    document.fonts.ready.then(() => undefined),
+    preload.then(() => undefined),
     new Promise<void>((resolve) => window.setTimeout(resolve, timeoutMs)),
   ]);
 }
