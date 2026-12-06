@@ -84,9 +84,8 @@ export function MemberForm({
             autoComplete="off"
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? 'member-name-error' : undefined}
-            className={`neu-inset w-full rounded-2xl px-4 py-3 text-sm font-medium text-[#24243A] placeholder:text-[#85869E] transition-all duration-200 focus:ring-2 ${
-              nameError ? 'ring-2 ring-rose-400 focus:ring-rose-500' : 'focus:ring-[#6655C8]/45'
-            }`}
+            className={`neu-inset w-full rounded-2xl px-4 py-3 text-sm font-medium text-[#24243A] placeholder:text-[#85869E] transition-all duration-200 focus:ring-2 ${nameError ? 'ring-2 ring-rose-400 focus:ring-rose-500' : 'focus:ring-[#6655C8]/45'
+              }`}
           />
           <div className="flex items-center justify-between text-xs font-medium text-[#6E7087]">
             <span>Supports multi-word and Malayalam / Unicode names</span>
@@ -99,7 +98,7 @@ export function MemberForm({
               role="status"
               className="neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-medium text-amber-800"
             >
-              Photograph uploaded — enter the member’s name above to render the poster.
+              Photograph uploaded enter the member’s name above to render the poster.
             </p>
           )}
           {nameError && (

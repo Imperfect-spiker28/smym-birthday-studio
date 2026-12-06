@@ -38,7 +38,7 @@ export async function sharePosterToWhatsApp(
   if (canShareFiles) {
     try {
       await navigator.share({
-        title: `Birthday Poster — ${sanitizeMemberName(memberName)}`,
+        title: `Birthday Poster ${sanitizeMemberName(memberName)}`,
         text: caption,
         files: [file],
       });
@@ -65,6 +65,6 @@ export async function sharePosterToWhatsApp(
     status: 'fallback_downloaded',
     filename,
     whatsappUrl,
-    message: `Direct image sharing is not supported in this browser. "${filename}" has been downloaded — open WhatsApp and attach the image manually.`,
+    message: `Direct image sharing is not supported in this browser. "${filename}" has been downloaded open WhatsApp and attach the image manually.`,
   };
 }
