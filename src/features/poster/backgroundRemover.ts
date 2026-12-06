@@ -4,16 +4,21 @@ import { DEFAULT_FRAMING, loadImageElement } from './imageProcessor';
 
 const MAX_SEGMENTATION_DIM = 768;
 const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
-const SELFIE_SEGMENTER_MODEL_URL =
+const MULTICLASS_MODEL_URL =
+  'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+const FALLBACK_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
 
-let segmenterPromise: Promise<ImageSegmenter> | null = null;
+let segmenterPromise: Promise<{ segmenter: ImageSegmenter; isMulticlass: boolean }> | null = null;
 
-async function createSegmenter(delegate: 'GPU' | 'CPU'): Promise<ImageSegmenter> {
+async function createSegmenter(
+  modelUrl: string,
+  delegate: 'GPU' | 'CPU'
+): Promise<ImageSegmenter> {
   const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
   return ImageSegmenter.createFromOptions(vision, {
     baseOptions: {
-      modelAssetPath: SELFIE_SEGMENTER_MODEL_URL,
+      modelAssetPath: modelUrl,
       delegate,
     },
     runningMode: 'IMAGE',
@@ -22,10 +27,28 @@ async function createSegmenter(delegate: 'GPU' | 'CPU'): Promise<ImageSegmenter>
   });
 }
 
-async function getSegmenter(): Promise<ImageSegmenter> {
+async function getSegmenter(): Promise<{ segmenter: ImageSegmenter; isMulticlass: boolean }> {
   if (!segmenterPromise) {
-    segmenterPromise = createSegmenter('GPU')
-      .catch(() => createSegmenter('CPU'))
+    segmenterPromise = createSegmenter(MULTICLASS_MODEL_URL, 'GPU')
+      .then((segmenter) => ({ segmenter, isMulticlass: true }))
+      .catch(() =>
+        createSegmenter(MULTICLASS_MODEL_URL, 'CPU').then((segmenter) => ({
+          segmenter,
+          isMulticlass: true,
+        }))
+      )
+      .catch(() =>
+        createSegmenter(FALLBACK_MODEL_URL, 'GPU').then((segmenter) => ({
+          segmenter,
+          isMulticlass: false,
+        }))
+      )
+      .catch(() =>
+        createSegmenter(FALLBACK_MODEL_URL, 'CPU').then((segmenter) => ({
+          segmenter,
+          isMulticlass: false,
+        }))
+      )
       .catch((err) => {
         segmenterPromise = null;
         throw err;
@@ -132,7 +155,7 @@ function computeAutoFraming(
 export async function removePhotoBackground(
   imgElement: HTMLImageElement
 ): Promise<{ img: HTMLImageElement; objectUrl: string; autoFraming: PhotoFraming }> {
-  const segmenter = await getSegmenter();
+  const { segmenter, isMulticlass } = await getSegmenter();
 
   const { naturalWidth: w, naturalHeight: h } = imgElement;
   const scale = Math.min(1, MAX_SEGMENTATION_DIM / Math.max(w, h));
@@ -176,6 +199,39 @@ export async function removePhotoBackground(
     const maskW = mask.width;
     const maskH = mask.height;
 
+    // For selfie_multiclass, confidenceMasks[0] is background probability -> invert to get foreground
+    const fgMask = new Float32Array(maskData.length);
+    if (isMulticlass) {
+      for (let i = 0; i < maskData.length; i++) {
+        fgMask[i] = 1 - maskData[i];
+      }
+    } else {
+      fgMask.set(maskData);
+    }
+
+    // Remove isolated background speckles at mask resolution (3x3 median-like support check)
+    const cleanedMask = new Float32Array(fgMask.length);
+    for (let y = 0; y < maskH; y++) {
+      for (let x = 0; x < maskW; x++) {
+        const val = fgMask[y * maskW + x];
+        if (val < 0.45) {
+          cleanedMask[y * maskW + x] = val;
+          continue;
+        }
+        let strongNeighbors = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = Math.max(0, Math.min(maskH - 1, y + dy));
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = Math.max(0, Math.min(maskW - 1, x + dx));
+            if (fgMask[ny * maskW + nx] >= 0.55) {
+              strongNeighbors++;
+            }
+          }
+        }
+        cleanedMask[y * maskW + x] = strongNeighbors >= 4 ? val : 0;
+      }
+    }
+
     const imageData = origCtx.getImageData(0, 0, targetW, targetH);
     const pixels = imageData.data;
 
@@ -197,19 +253,19 @@ export async function removePhotoBackground(
         const x1 = Math.min(maskW - 1, x0 + 1);
         const wx = fx - x0;
 
-        const c00 = maskData[y0 * maskW + x0];
-        const c10 = maskData[y0 * maskW + x1];
-        const c01 = maskData[y1 * maskW + x0];
-        const c11 = maskData[y1 * maskW + x1];
+        const c00 = cleanedMask[y0 * maskW + x0];
+        const c10 = cleanedMask[y0 * maskW + x1];
+        const c01 = cleanedMask[y1 * maskW + x0];
+        const c11 = cleanedMask[y1 * maskW + x1];
         const confidence =
           (c00 * (1 - wx) + c10 * wx) * (1 - wy) + (c01 * (1 - wx) + c11 * wx) * wy;
 
-        const alpha = Math.round(smoothstep(0.35, 0.68, confidence) * 255);
+        const alpha = Math.round(smoothstep(0.46, 0.78, confidence) * 255);
         const idx = (y * targetW + x) * 4;
         const finalAlpha = Math.min(pixels[idx + 3], alpha);
         pixels[idx + 3] = finalAlpha;
 
-        if (finalAlpha > 140) {
+        if (finalAlpha > 150) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;

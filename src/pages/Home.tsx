@@ -32,14 +32,7 @@ export function Home() {
   } = usePoster();
 
   return (
-    <div
-      className="flex min-h-screen flex-col text-slate-900"
-      style={{
-        backgroundColor: '#f5f7fa',
-        backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
-        backgroundSize: '24px 24px',
-      }}
-    >
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <Header logoMissing={logoMissing} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
