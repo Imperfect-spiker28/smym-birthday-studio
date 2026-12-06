@@ -43,7 +43,6 @@ export function ImageUploader({
     if (file) {
       void onFileSelect(file);
     }
-    // Reset input value so selecting the same file again triggers onChange
     e.target.value = '';
   };
 
@@ -58,11 +57,11 @@ export function ImageUploader({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <label htmlFor="member-photo-input" className="block text-sm font-semibold text-slate-800">
-          Member Photograph <span className="text-rose-600">*</span>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor="member-photo-input" className="block text-sm font-semibold text-[#24243A]">
+          Member Photograph <span className="text-rose-500">*</span>
         </label>
-        <span className="text-xs text-slate-500">JPG, JPEG, PNG, WEBP</span>
+        <span className="text-xs font-medium text-[#6E7087]">JPG, PNG, WEBP • Max 15 MB</span>
       </div>
 
       <input
@@ -91,54 +90,52 @@ export function ImageUploader({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
+          className={`neu-inset group flex cursor-pointer flex-col items-center justify-center rounded-[20px] px-6 py-9 text-center transition-all duration-200 ${
             isDragging
-              ? 'border-[#0B1E36] bg-slate-100'
-              : 'border-slate-300 bg-slate-50/70 hover:border-slate-400 hover:bg-slate-100/70 active:bg-slate-200/60'
+              ? 'ring-2 ring-[#6655C8] ring-offset-2 ring-offset-[#ECEEF5]'
+              : 'hover:ring-1 hover:ring-[#6655C8]/30'
           }`}
         >
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0B1E36] shadow-xs ring-1 ring-slate-200 transition-transform group-hover:scale-105">
-            <UploadCloud className="h-5 w-5" aria-hidden="true" />
+          <div className="neu-raised-sm mb-3.5 flex h-13 w-13 items-center justify-center rounded-2xl text-[#6655C8] transition-transform duration-200 group-hover:scale-105">
+            <UploadCloud className="h-6 w-6" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-slate-800">
-            Drag and drop photograph here
+          <p className="text-sm font-semibold text-[#24243A]">Drag and drop photograph here</p>
+          <p className="mt-1 text-xs text-[#6E7087]">
+            JPG, JPEG, PNG, or WEBP up to 15 MB
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            or click to browse files from your device (max 15 MB)
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0B1E36] shadow-xs ring-1 ring-slate-300 transition-colors group-hover:bg-slate-50">
+          <span className="neu-btn-neutral mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#44358F]">
             <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
             Browse Files
           </span>
         </div>
       ) : (
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+        <div className="neu-inset space-y-3.5 rounded-[20px] p-4">
           <div className="flex items-center gap-3.5">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <div className="neu-raised-sm h-20 w-20 shrink-0 overflow-hidden rounded-2xl p-1">
               <img
                 src={photoPreviewUrl}
                 alt="Selected member preview"
-                className="h-full w-full object-cover"
+                className="h-full w-full rounded-xl object-cover"
               />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-800">
+              <p className="truncate text-sm font-semibold text-[#24243A]">
                 {photoFile?.name ?? 'Selected photograph'}
               </p>
               {photoFile && (
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {(photoFile.size / (1024 * 1024) >= 1
+                <p className="mt-0.5 text-xs font-medium text-[#6E7087]">
+                  {photoFile.size / (1024 * 1024) >= 1
                     ? `${(photoFile.size / (1024 * 1024)).toFixed(2)} MB`
-                    : `${Math.max(1, Math.round(photoFile.size / 1024))} KB`)}
+                    : `${Math.max(1, Math.round(photoFile.size / 1024))} KB`}
                 </p>
               )}
 
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={openFilePicker}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1E36] active:bg-slate-200"
+                  className="neu-btn-neutral inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#44358F]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   Replace
@@ -146,7 +143,7 @@ export function ImageUploader({
                 <button
                   type="button"
                   onClick={onRemovePhoto}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 active:bg-rose-100"
+                  className="neu-btn-neutral inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Remove
@@ -155,42 +152,43 @@ export function ImageUploader({
             </div>
           </div>
 
-          <div className="border-t border-slate-200/80 pt-3">
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#24243A]">
                 <input
                   type="checkbox"
                   checked={removeBgEnabled}
                   onChange={(e) => onRemoveBgChange(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 accent-[#0B1E36]"
+                  className="h-4 w-4 rounded accent-[#6655C8]"
                 />
                 Remove background automatically
               </label>
               {isRemovingBg && (
-                <span className="text-[11px] font-medium text-amber-700">
+                <span className="text-[11px] font-semibold text-[#6655C8]">
                   Removing background...
                 </span>
               )}
             </div>
 
-            <div className="mb-2 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-700">Photo Framing</span>
-                <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-[#24243A]">Photo Framing</span>
+                <span className="neu-raised-sm rounded-full px-2 py-0.5 text-[10px] font-bold text-[#6655C8]">
                   Auto
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onFramingChange(autoFraming)}
-                className="text-xs font-medium text-slate-500 underline-offset-2 hover:text-[#0B1E36] hover:underline"
+                className="text-xs font-semibold text-[#6655C8] underline-offset-2 hover:text-[#44358F] hover:underline"
               >
                 Reset
               </button>
             </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-slate-600">Horizontal</span>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[#6E7087]">Horizontal</span>
                 <input
                   type="range"
                   min={-1}
@@ -200,11 +198,11 @@ export function ImageUploader({
                   onChange={(e) =>
                     onFramingChange({ ...framing, offsetX: parseFloat(e.target.value) })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#0B1E36]"
+                  className="h-1.5 w-full cursor-pointer accent-[#6655C8]"
                 />
               </label>
-              <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-slate-600">Vertical</span>
+              <label className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[#6E7087]">Vertical</span>
                 <input
                   type="range"
                   min={-1}
@@ -214,11 +212,11 @@ export function ImageUploader({
                   onChange={(e) =>
                     onFramingChange({ ...framing, offsetY: parseFloat(e.target.value) })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#0B1E36]"
+                  className="h-1.5 w-full cursor-pointer accent-[#6655C8]"
                 />
               </label>
-              <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-slate-600">Zoom</span>
+              <label className="space-y-1.5">
+                <span className="block text-[11px] font-medium text-[#6E7087]">Zoom</span>
                 <input
                   type="range"
                   min={1}
@@ -228,7 +226,7 @@ export function ImageUploader({
                   onChange={(e) =>
                     onFramingChange({ ...framing, zoom: parseFloat(e.target.value) })
                   }
-                  className="h-1.5 w-full cursor-pointer accent-[#0B1E36]"
+                  className="h-1.5 w-full cursor-pointer accent-[#6655C8]"
                 />
               </label>
             </div>
@@ -237,13 +235,13 @@ export function ImageUploader({
       )}
 
       {bgRemovalNotice && (
-        <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+        <p role="status" className="neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-medium text-amber-800">
           {bgRemovalNotice}
         </p>
       )}
 
       {uploadError && (
-        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <p role="alert" className="neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-semibold text-rose-600">
           {uploadError}
         </p>
       )}

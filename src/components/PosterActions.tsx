@@ -61,13 +61,13 @@ export function PosterActions({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+    <div className="neu-raised space-y-3 rounded-[24px] p-4 sm:p-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <button
           type="button"
           disabled={isDisabled}
           onClick={handleDownload}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1E36] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#143359] active:bg-[#081628] disabled:cursor-not-allowed disabled:opacity-45"
+          className="neu-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           Download PNG
@@ -77,7 +77,7 @@ export function PosterActions({
           type="button"
           disabled={isDisabled || isSharing}
           onClick={() => void handleWhatsAppShare()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 active:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-45"
+          className="neu-btn-success inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Share2 className="h-4 w-4" aria-hidden="true" />
           {isSharing ? 'Preparing...' : 'Share WhatsApp'}
@@ -87,9 +87,9 @@ export function PosterActions({
           type="button"
           disabled={isDisabled}
           onClick={() => void onRegenerate()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0B1E36] active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-45"
+          className="neu-btn-neutral inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-[#24243A] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <RefreshCw className="h-4 w-4 text-[#6655C8]" aria-hidden="true" />
           Regenerate
         </button>
       </div>
@@ -97,12 +97,12 @@ export function PosterActions({
       {actionNotice && (
         <div
           role="status"
-          className={`flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium sm:flex-row sm:items-center sm:justify-between ${
+          className={`neu-inset-sm flex flex-col gap-2.5 rounded-2xl px-4 py-3 text-xs font-medium sm:flex-row sm:items-center sm:justify-between ${
             actionNotice.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              ? 'text-[#2D7A62]'
               : actionNotice.type === 'error'
-                ? 'border-rose-200 bg-rose-50 text-rose-800'
-                : 'border-slate-200 bg-slate-50 text-slate-700'
+                ? 'text-rose-600'
+                : 'text-[#4E5066]'
           }`}
         >
           <span>{actionNotice.text}</span>
@@ -111,7 +111,7 @@ export function PosterActions({
               href={actionNotice.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+              className="neu-btn-success inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-white"
             >
               Open WhatsApp
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

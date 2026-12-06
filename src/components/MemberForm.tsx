@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Wand2 } from 'lucide-react';
 import type { PhotoFraming } from '../types/poster';
 import { MAX_MEMBER_NAME_LENGTH } from '../utils/validation';
 import { ImageUploader } from './ImageUploader';
@@ -53,19 +53,26 @@ export function MemberForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+      className="neu-raised rounded-[24px] p-5 sm:p-7"
     >
-      <div className="mb-5 border-b border-slate-100 pb-4">
-        <h1 className="text-lg font-bold tracking-tight text-[#0B1E36]">Create Birthday Poster</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Enter the member’s name and upload a photograph to render the 1080 × 1350 poster.
-        </p>
+      <div className="mb-6 flex items-start gap-3.5">
+        <div className="neu-raised-sm flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[#6655C8]">
+          <Wand2 className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="text-lg font-bold tracking-tight text-[#24243A]">
+            Create Birthday Poster
+          </h1>
+          <p className="mt-0.5 text-sm text-[#6E7087]">
+            Enter the member’s name and upload a portrait to generate a 1080 × 1350 poster.
+          </p>
+        </div>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div className="space-y-2">
-          <label htmlFor="member-name-input" className="block text-sm font-semibold text-slate-800">
-            Member Name <span className="text-rose-600">*</span>
+          <label htmlFor="member-name-input" className="block text-sm font-semibold text-[#24243A]">
+            Member Name <span className="text-rose-500">*</span>
           </label>
           <input
             id="member-name-input"
@@ -77,20 +84,20 @@ export function MemberForm({
             autoComplete="off"
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? 'member-name-error' : undefined}
-            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors ${
-              nameError
-                ? 'border-rose-400 focus:border-rose-600'
-                : 'border-slate-300 hover:border-slate-400 focus:border-[#0B1E36]'
+            className={`neu-inset w-full rounded-2xl px-4 py-3 text-sm font-medium text-[#24243A] placeholder:text-[#85869E] transition-all duration-200 focus:ring-2 ${
+              nameError ? 'ring-2 ring-rose-400 focus:ring-rose-500' : 'focus:ring-[#6655C8]/45'
             }`}
           />
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-xs font-medium text-[#6E7087]">
             <span>Supports multi-word and Malayalam / Unicode names</span>
-            <span>{memberName.trim().length}/{MAX_MEMBER_NAME_LENGTH}</span>
+            <span>
+              {memberName.trim().length}/{MAX_MEMBER_NAME_LENGTH}
+            </span>
           </div>
           {!nameError && hasPhoto && !memberName.trim() && (
             <p
               role="status"
-              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"
+              className="neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-medium text-amber-800"
             >
               Photograph uploaded — enter the member’s name above to render the poster.
             </p>
@@ -99,7 +106,7 @@ export function MemberForm({
             <p
               id="member-name-error"
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+              className="neu-inset-sm rounded-xl px-3.5 py-2.5 text-xs font-semibold text-rose-600"
             >
               {nameError}
             </p>
@@ -123,11 +130,15 @@ export function MemberForm({
 
         <button
           type="submit"
-          disabled={isRendering}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B1E36] px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#143359] active:bg-[#081628] disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isRendering || isRemovingBg}
+          className="neu-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-55"
         >
-          <Sparkles className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
-          {isRendering ? 'Generating Poster...' : 'Generate Poster'}
+          <Sparkles className="h-4 w-4 text-[#D8B779]" aria-hidden="true" />
+          {isRemovingBg
+            ? 'Removing Background...'
+            : isRendering
+              ? 'Generating Poster...'
+              : 'Generate Poster'}
         </button>
       </div>
     </form>

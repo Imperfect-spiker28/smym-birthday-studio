@@ -32,21 +32,25 @@ export function Home() {
   } = usePoster();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      <Header logoMissing={logoMissing} />
+    <div className="flex min-h-screen flex-col bg-[#E9EAF2] text-[#24243A]">
+      <Header
+        logoMissing={logoMissing}
+        removeBgEnabled={removeBgEnabled}
+        onRemoveBgChange={setRemoveBgEnabled}
+      />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {logoMissing && (
           <div
             role="status"
-            className="mb-6 flex items-start gap-3 rounded-xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm"
+            className="neu-raised-sm mb-6 flex items-start gap-3 rounded-2xl px-4 py-3.5 text-xs text-[#24243A] sm:text-sm"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D8B779]" aria-hidden="true" />
             <div>
               <p className="font-semibold">Official SMYM logo not yet added</p>
-              <p className="mt-0.5 text-amber-900/80">
+              <p className="mt-0.5 text-[#6E7087]">
                 Place the official logo at{' '}
-                <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">
+                <code className="neu-inset-sm rounded-md px-1.5 py-0.5 font-mono text-xs">
                   public{POSTER_ASSETS.smymLogo}
                 </code>{' '}
                 to include it in the header and every generated poster.
@@ -83,7 +87,7 @@ export function Home() {
             />
           </div>
 
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-6 lg:col-span-7">
             <PosterPreview
               posterResult={posterResult}
               isRendering={isRendering}
