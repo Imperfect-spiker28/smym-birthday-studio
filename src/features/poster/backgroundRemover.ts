@@ -27,22 +27,15 @@ async function createSegmenter(
   });
 }
 
-async function getSegmenter(): Promise<{ segmenter: ImageSegmenter; isMulticlass: boolean }> {
+async function getSegmenter(forceFallback = false): Promise<{ segmenter: ImageSegmenter; isMulticlass: boolean }> {
+  if (forceFallback) {
+    const segmenter = await createSegmenter(FALLBACK_MODEL_URL, 'CPU');
+    return { segmenter, isMulticlass: false };
+  }
+
   if (!segmenterPromise) {
-    segmenterPromise = createSegmenter(MULTICLASS_MODEL_URL, 'GPU')
+    segmenterPromise = createSegmenter(MULTICLASS_MODEL_URL, 'CPU')
       .then((segmenter) => ({ segmenter, isMulticlass: true }))
-      .catch(() =>
-        createSegmenter(MULTICLASS_MODEL_URL, 'CPU').then((segmenter) => ({
-          segmenter,
-          isMulticlass: true,
-        }))
-      )
-      .catch(() =>
-        createSegmenter(FALLBACK_MODEL_URL, 'GPU').then((segmenter) => ({
-          segmenter,
-          isMulticlass: false,
-        }))
-      )
       .catch(() =>
         createSegmenter(FALLBACK_MODEL_URL, 'CPU').then((segmenter) => ({
           segmenter,
@@ -155,7 +148,7 @@ function computeAutoFraming(
 export async function removePhotoBackground(
   imgElement: HTMLImageElement
 ): Promise<{ img: HTMLImageElement; objectUrl: string; autoFraming: PhotoFraming }> {
-  const { segmenter, isMulticlass } = await getSegmenter();
+  let active = await getSegmenter();
 
   const { naturalWidth: w, naturalHeight: h } = imgElement;
   const scale = Math.min(1, MAX_SEGMENTATION_DIM / Math.max(w, h));
@@ -188,7 +181,15 @@ export async function removePhotoBackground(
 
   let autoFraming: PhotoFraming = DEFAULT_FRAMING;
 
-  const result = segmenter.segment(segCanvas);
+  let result;
+  try {
+    result = active.segmenter.segment(segCanvas);
+  } catch {
+    active = await getSegmenter(true);
+    result = active.segmenter.segment(segCanvas);
+  }
+
+  const isMulticlass = active.isMulticlass;
   try {
     const mask = result.confidenceMasks?.[0];
     if (!mask) {
